@@ -189,7 +189,7 @@
             transition: width 0.05s linear;
         }
 
-        /* 全螢幕遮罩 UI（開始 / 過關 / 失敗 / 全破） */
+        /* 全螢幕遮罩 UI（開始 / 過關 / 失敗） */
         .overlay {
             position: fixed;
             inset: 0;
@@ -198,10 +198,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: rgba(5, 8, 15, 0.84);
+            background: rgba(5, 8, 15, 0.88);
             backdrop-filter: blur(8px);
-            padding: 24px;
+            padding: 20px;
             text-align: center;
+            overflow-y: auto;
             transition: opacity 0.35s ease, visibility 0.35s ease;
         }
 
@@ -212,12 +213,12 @@
         }
 
         .title {
-            font-size: clamp(32px, 7vw, 56px);
+            font-size: clamp(32px, 6.5vw, 52px);
             font-weight: 800;
             letter-spacing: 6px;
             color: #00f0ff;
             text-shadow: 0 0 24px rgba(0, 240, 255, 0.55), 0 0 6px rgba(255, 255, 255, 0.4);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .title.danger {
@@ -231,22 +232,95 @@
         }
 
         .subtitle {
-            font-size: clamp(14px, 2.5vw, 17px);
+            font-size: clamp(14px, 2.3vw, 16px);
             color: rgba(224, 247, 255, 0.78);
             letter-spacing: 1.5px;
-            margin-bottom: 32px;
-            max-width: 460px;
+            margin-bottom: 22px;
+            max-width: 480px;
             line-height: 1.6;
+        }
+
+        /* 玩法圖例卡片（首頁） */
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            max-width: 480px;
+            width: 100%;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        @media (max-width: 480px) {
+            .legend-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(12, 22, 38, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-dot.wall {
+            background: #00f0ff;
+            box-shadow: 0 0 10px #00f0ff;
+            border-radius: 3px;
+        }
+
+        .legend-dot.exit {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .legend-dot.trap {
+            background: #ff3366;
+            box-shadow: 0 0 10px #ff3366;
+        }
+
+        .legend-dot.guard {
+            background: #cc29ff;
+            box-shadow: 0 0 10px #cc29ff;
+        }
+
+        .legend-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .legend-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .legend-desc {
+            font-size: 11px;
+            color: rgba(224, 247, 255, 0.65);
+            line-height: 1.35;
         }
 
         .controls-guide {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 12px 24px;
-            margin-bottom: 34px;
+            gap: 10px 20px;
+            margin-bottom: 26px;
             font-size: 13px;
-            color: rgba(224, 247, 255, 0.65);
+            color: rgba(224, 247, 255, 0.72);
         }
 
         .key-badge {
@@ -290,7 +364,7 @@
         }
 
         .primary-btn {
-            padding: 14px 40px;
+            padding: 14px 42px;
             font-size: 16px;
             font-weight: 700;
             letter-spacing: 3px;
@@ -406,7 +480,7 @@
     <!-- 頂部極簡 HUD -->
     <div class="hud">
         <div class="hud-left">
-            <div class="hud-level" id="hudLevel">第 1 關 / 4</div>
+            <div class="hud-level" id="hudLevel">SECTOR 01</div>
             <div class="hud-stats">
                 <span>聲波 <strong id="hudPulses">0</strong></span>
                 <span>耗時 <strong id="hudTime">0.0s</strong></span>
@@ -414,6 +488,15 @@
             <div class="hud-hint" id="hudHint"></div>
         </div>
         <div class="hud-right">
+            <button class="icon-btn" id="btnNewSeed" title="新地圖 / 換一關" aria-label="新地圖 / 換一關">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="16 3 21 3 21 8"></polyline>
+                    <line x1="4" y1="20" x2="21" y2="3"></line>
+                    <polyline points="21 16 21 21 16 21"></polyline>
+                    <line x1="15" y1="15" x2="21" y2="21"></line>
+                    <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+            </button>
             <button class="icon-btn" id="btnMute" title="音效開關" aria-label="音效開關">
                 <svg id="iconSoundOn" viewBox="0 0 24 24">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -465,13 +548,13 @@
         <p class="subtitle">在絕對黑暗中，聲音是你唯一的雙眼。</p>
         <div class="controls-guide">
             <div><span class="key-badge">WASD / 方向鍵</span>移動</div>
-            <div><span class="key-badge">短按 空白鍵 / 點擊</span>輕聲波（低雜音）</div>
-            <div><span class="key-badge">長按 蓄力</span>強聲波（遠距離、吸引守衛）</div>
+            <div><span class="key-badge">短按 空白鍵 / 點擊</span>輕聲波（短距離）</div>
+            <div><span class="key-badge">長按 蓄力</span>強聲波（大範圍照亮迷宮）</div>
         </div>
         <button class="primary-btn" id="btnStart">開始探索</button>
     </div>
 
-    <!-- 過關 / 失敗 / 全破畫面 -->
+    <!-- 過關 / 失敗畫面 -->
     <div class="overlay hidden" id="resultOverlay">
         <h2 class="title" id="resultTitle">關卡完成</h2>
         <p class="subtitle" id="resultSubtitle">你成功穿過了寂靜的迴廊。</p>
@@ -493,7 +576,7 @@
          * =========================================================
          * 回聲迷宮 (Echo Maze) - 單檔核心引擎
          * 包含：Web Audio API 聲納音效、120射線光影反彈系統、
-         * 殘影衰減渲染、聽覺守衛 AI、4 大關卡
+         * 殘影衰減渲染、聽覺守衛 AI、無盡程序化隨機迷宮
          * =========================================================
          */
 
@@ -521,7 +604,6 @@
                 return this.muted;
             }
 
-            // 聲納 Ping 聲（依據蓄力強度改變音高、殘響與音量）
             playSonar(power = 0.5) {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
@@ -553,7 +635,6 @@
                 osc.stop(now + duration + 0.05);
             }
 
-            // 聲波撞牆微響
             playBounce() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
@@ -569,7 +650,6 @@
                 osc.stop(now + 0.09);
             }
 
-            // 守衛被聲音吸引時的緊張低音
             playAlert() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
@@ -594,7 +674,6 @@
                 osc.stop(now + 0.4);
             }
 
-            // 失敗音效
             playDeath() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
@@ -613,11 +692,10 @@
                 });
             }
 
-            // 過關和弦
             playWin() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
-                const chord = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+                const chord = [523.25, 659.25, 783.99, 1046.50];
                 chord.forEach((freq, i) => {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
@@ -637,97 +715,150 @@
 
         const audio = new SoundEngine();
 
-        // --- 4 個難度遞增的關卡設計（網格座標系統：W x H） ---
-        // # = 牆壁, S = 起點, E = 綠色終點, X = 紅色尖刺陷阱, G = 聽覺守衛, . = 通道
-        const LEVELS = [
-            {
-                name: '第 1 關 / 寂靜覺醒',
-                hint: '點擊畫面或按空白鍵發出聲波，尋找翠綠色終點門。',
-                map: [
-                    '###########',
-                    '#S..#.....#',
-                    '#...#.##..#',
-                    '#.##...#..#',
-                    '#..###.#.##',
-                    '##.....#..#',
-                    '#..####..E#',
-                    '###########'
-                ]
-            },
-            {
-                name: '第 2 關 / 暗影聽者',
-                hint: '紅色「聽覺守衛」會朝你發聲的位置移動，請善用輕聲波。',
-                map: [
-                    '#############',
-                    '#S..#...#...#',
-                    '#.#.#.#.#.#.#',
-                    '#.#...#...#.#',
-                    '#.###.###.#.#',
-                    '#...#..G..#.#',
-                    '###.#.###.#.#',
-                    '#...X...#..E#',
-                    '#############'
-                ]
-            },
-            {
-                name: '第 3 關 / 回音迴廊',
-                hint: '長按空白鍵蓄力可探測遠方，但強聲波會迅速吸引多個守衛。',
-                map: [
-                    '###############',
-                    '#S..#.....#...#',
-                    '#.#.#.###.#.#.#',
-                    '#.#...#G#...#.#',
-                    '#.###.#.#.###.#',
-                    '#...#.....#..X#',
-                    '#.#.###.###.#.#',
-                    '#.#...G...#.#.#',
-                    '#.#.#####.#.#.#',
-                    '#...#...#...#E#',
-                    '###############'
-                ]
-            },
-            {
-                name: '第 4 關 / 終極深淵',
-                hint: '高密度迷宮與多重威脅，保持冷靜並節制發聲。',
-                map: [
-                    '#################',
-                    '#S..#...#...#...#',
-                    '#.#.#.#.#.#.#.#.#',
-                    '#.#...#G..#...#.#',
-                    '#.#####.###.###.#',
-                    '#...X...#...#...#',
-                    '###.###.#.###.#.#',
-                    '#...#...#..G#.#.#',
-                    '#.#.#.#####.#.#.#',
-                    '#.#.#...X...#.#.#',
-                    '#.#.###.###.#.#.#',
-                    '#..G#...#...#..E#',
-                    '#################'
-                ]
+        // --- 程序化無盡迷宮生成器（Recursive Backtracker DFS + 輕微打通環路 + BFS 距離配置） ---
+        function generateSectorMap(sector) {
+            const width = Math.min(25, 15 + Math.floor((sector - 1) / 2) * 2);
+            const height = Math.min(17, 11 + Math.floor((sector - 1) / 2) * 2);
+            const grid = Array.from({ length: height }, () => Array(width).fill('#'));
+
+            const dirs = [
+                { dx: 0, dy: -2 },
+                { dx: 2, dy: 0 },
+                { dx: 0, dy: 2 },
+                { dx: -2, dy: 0 }
+            ];
+
+            function carve(cx, cy) {
+                grid[cy][cx] = '.';
+                const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
+                for (const d of shuffled) {
+                    const nx = cx + d.dx;
+                    const ny = cy + d.dy;
+                    if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1 && grid[ny][nx] === '#') {
+                        grid[cy + d.dy / 2][cx + d.dx / 2] = '.';
+                        carve(nx, ny);
+                    }
+                }
             }
-        ];
+
+            carve(1, 1);
+
+            // 輕度 Braiding：創造繞路與躲避守衛的空間
+            const internalWalls = [];
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    if (grid[y][x] === '#') {
+                        const horizOpen = grid[y][x - 1] !== '#' && grid[y][x + 1] !== '#';
+                        const vertOpen = grid[y - 1][x] !== '#' && grid[y + 1][x] !== '#';
+                        if (horizOpen || vertOpen) {
+                            internalWalls.push({ x, y });
+                        }
+                    }
+                }
+            }
+            const braidCount = Math.floor(internalWalls.length * (0.12 + Math.random() * 0.06));
+            internalWalls.sort(() => Math.random() - 0.5);
+            for (let i = 0; i < braidCount; i++) {
+                const w = internalWalls[i];
+                grid[w.y][w.x] = '.';
+            }
+
+            // BFS 計算從起點到所有可達格子的最短步數
+            const distMap = Array.from({ length: height }, () => Array(width).fill(-1));
+            const queue = [{ x: 1, y: 1 }];
+            distMap[1][1] = 0;
+            let farthest = { x: 1, y: 1, dist: 0 };
+            const stepDirs = [
+                { dx: 0, dy: -1 },
+                { dx: 1, dy: 0 },
+                { dx: 0, dy: 1 },
+                { dx: -1, dy: 0 }
+            ];
+
+            let head = 0;
+            while (head < queue.length) {
+                const curr = queue[head++];
+                const d = distMap[curr.y][curr.x];
+                if (d > farthest.dist) {
+                    farthest = { x: curr.x, y: curr.y, dist: d };
+                }
+                for (const s of stepDirs) {
+                    const nx = curr.x + s.dx;
+                    const ny = curr.y + s.dy;
+                    if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1 &&
+                        grid[ny][nx] !== '#' && distMap[ny][nx] === -1) {
+                        distMap[ny][nx] = d + 1;
+                        queue.push({ x: nx, y: ny });
+                    }
+                }
+            }
+
+            grid[1][1] = 'S';
+            grid[farthest.y][farthest.x] = 'E';
+
+            const candidates = [];
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    if (grid[y][x] === '.' && distMap[y][x] >= 6) {
+                        const distToExit = Math.abs(x - farthest.x) + Math.abs(y - farthest.y);
+                        if (distToExit >= 2) {
+                            candidates.push({ x, y, dist: distMap[y][x] });
+                        }
+                    }
+                }
+            }
+            candidates.sort(() => Math.random() - 0.5);
+
+            const guardCount = Math.min(5, 1 + Math.floor(sector / 2));
+            const trapCount = Math.min(6, Math.floor((sector + 1) / 2));
+
+            let placedGuards = 0;
+            for (const c of candidates) {
+                if (placedGuards >= guardCount) break;
+                grid[c.y][c.x] = 'G';
+                placedGuards++;
+            }
+
+            let placedTraps = 0;
+            for (const c of candidates) {
+                if (placedTraps >= trapCount) break;
+                if (grid[c.y][c.x] === '.') {
+                    grid[c.y][c.x] = 'X';
+            // 配置起點與最遠的翠綠色終點
+            grid[1][1] = 'S';
+            grid[farthest.y][farthest.x] = 'E';
+
+            return {
+                name: `SECTOR ${String(sector).padStart(2, '0')}`,
+                hint: sector === 1
+                    ? '點擊畫面或按空白鍵發出聲波，尋找最遠處的翠綠色終點。'
+                    : `隨機區域 ${width}x${height} ｜ 尋找翠綠色終點`,
+                map: grid.map(row => row.join(''))
+            };
+        }
 
         // --- 畫布與全域狀態 ---
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
         const state = {
-            mode: 'menu', // menu, playing, won, lost, finished
-            levelIndex: 0,
+            mode: 'menu', // menu, playing, won, lost
+            sector: 1,
+            currentMapData: null,
             tileSize: 48,
             offsetX: 0,
             offsetY: 0,
             gridW: 0,
             gridH: 0,
-            walls: [],      // 牆壁線段與矩形資訊
-            wallGrid: [],   // 二維陣列方便碰撞檢測
-            hazards: [],    // 靜態紅色尖刺
-            guards: [],     // 會移動的聽覺守衛
-            exit: null,     // 綠色終點門
+            walls: [],
+            wallGrid: [],
+            hazards: [],
+            guards: [],
+            exit: null,
             player: { x: 0, y: 0, r: 9, speed: 145 },
-            rays: [],       // 動態聲波射線粒子
-            ripples: [],    // 擴散圓環波紋
-            echoes: [],     // 碰撞後留下的殘影點/線段
+            rays: [],
+            ripples: [],
+            echoes: [],
             pulseCount: 0,
             elapsedTime: 0,
             cooldown: 0,
@@ -739,7 +870,6 @@
             bounceSoundThrottle: 0
         };
 
-        // 輸入狀態
         const keys = { up: false, down: false, left: false, right: false };
 
         // UI 元素快取
@@ -757,7 +887,6 @@
         const resPulses = document.getElementById('resPulses');
         const btnResultAction = document.getElementById('btnResultAction');
 
-        // 調整畫布尺寸並置中迷宮
         function resizeCanvas() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = window.innerWidth * dpr;
@@ -769,16 +898,18 @@
                 const marginY = window.innerWidth < 768 ? 140 : 120;
                 const scaleX = (window.innerWidth - marginX) / state.gridW;
                 const scaleY = (window.innerHeight - marginY) / state.gridH;
-                state.tileSize = Math.max(22, Math.floor(Math.min(scaleX, scaleY, 64)));
+                state.tileSize = Math.floor(Math.min(scaleX, scaleY));
                 state.offsetX = Math.floor((window.innerWidth - state.gridW * state.tileSize) / 2);
                 state.offsetY = Math.floor((window.innerHeight - state.gridH * state.tileSize) / 2);
             }
         }
 
-        // 載入指定關卡
-        function loadLevel(index) {
-            state.levelIndex = index;
-            const lvl = LEVELS[index];
+        function loadSector(sectorNum, forceNewMap = true) {
+            state.sector = sectorNum;
+            if (forceNewMap || !state.currentMapData) {
+                state.currentMapData = generateSectorMap(sectorNum);
+            }
+            const lvl = state.currentMapData;
             const map = lvl.map;
             state.gridH = map.length;
             state.gridW = map[0].length;
@@ -810,19 +941,6 @@
                         state.player.y = (y + 0.5) * state.tileSize;
                     } else if (ch === 'E') {
                         state.exit = { x: (x + 0.5) * state.tileSize, y: (y + 0.5) * state.tileSize, r: state.tileSize * 0.34 };
-                    } else if (ch === 'X') {
-                        state.hazards.push({ x: (x + 0.5) * state.tileSize, y: (y + 0.5) * state.tileSize, r: state.tileSize * 0.3 });
-                    } else if (ch === 'G') {
-                        state.guards.push({
-                            x: (x + 0.5) * state.tileSize,
-                            y: (y + 0.5) * state.tileSize,
-                            r: state.tileSize * 0.28,
-                            targetX: null,
-                            targetY: null,
-                            alertTimer: 0,
-                            rippleTimer: Math.random() * 2,
-                            speed: state.tileSize * 1.45
-                        });
                     }
                 }
                 state.wallGrid.push(row);
@@ -836,7 +954,6 @@
             hudPulses.textContent = '0';
             hudTime.textContent = '0.0s';
 
-            // 進入關卡時自動發出一次溫柔的引導聲波
             setTimeout(() => {
                 if (state.mode === 'playing') {
                     emitPulse(0.25, true);
@@ -844,7 +961,6 @@
             }, 250);
         }
 
-        // 切換關卡座標在視窗縮放時重新計算（直接重載目前關卡比例更穩定）
         window.addEventListener('resize', () => {
             const oldTile = state.tileSize;
             resizeCanvas();
@@ -864,11 +980,12 @@
                     h.y *= ratio;
                     h.r = state.tileSize * 0.3;
                 });
+                const guardSpeedMult = Math.min(1.85, 1.35 + (state.sector - 1) * 0.08);
                 state.guards.forEach(g => {
                     g.x *= ratio;
                     g.y *= ratio;
                     g.r = state.tileSize * 0.28;
-                    g.speed = state.tileSize * 1.45;
+                    g.speed = state.tileSize * guardSpeedMult;
                     if (g.targetX !== null) {
                         g.targetX *= ratio;
                         g.targetY *= ratio;
@@ -877,7 +994,6 @@
             }
         });
 
-        // 發出聲波脈衝（120 條物理反射射線）
         function emitPulse(power = 0.3, isFree = false) {
             if (!isFree) {
                 if (state.cooldown > 0) return;
@@ -891,7 +1007,6 @@
             const rayCount = 120;
             const maxLife = 0.65 + power * 1.15;
             const speed = state.tileSize * (4.6 + power * 2.6);
-            const hearingRadius = state.tileSize * (3.2 + power * 6.5);
 
             // 擴散主波紋
             state.ripples.push({
@@ -919,37 +1034,8 @@
                     color: '#00f0ff'
                 });
             }
-
-            // 通知聽覺守衛
-            if (!isFree) {
-                let alertedAny = false;
-                state.guards.forEach(g => {
-                    const dist = Math.hypot(g.x - state.player.x, g.y - state.player.y);
-                    if (dist <= hearingRadius) {
-                        g.targetX = state.player.x;
-                        g.targetY = state.player.y;
-                        g.alertTimer = 4.5 + power * 3.0;
-                        alertedAny = true;
-                        // 守衛發出紫紅色警告波紋
-                        state.ripples.push({
-                            x: g.x,
-                            y: g.y,
-                            r: 4,
-                            maxR: state.tileSize * 1.6,
-                            alpha: 0.85,
-                            color: '#ff2a7a',
-                            lineWidth: 2
-                        });
-                    }
-                });
-                if (alertedAny) {
-                    audio.playAlert();
-                    state.shakeTime = 0.14;
-                }
-            }
         }
 
-        // 碰撞檢測輔助：判斷座標是否在牆壁內
         function isWallAt(px, py) {
             const gx = Math.floor(px / state.tileSize);
             const gy = Math.floor(py / state.tileSize);
@@ -957,16 +1043,13 @@
             return state.wallGrid[gy][gx];
         }
 
-        // 圓形與牆壁碰撞解決
         function moveWithCollision(entity, dx, dy) {
             const r = entity.r;
-            // X 軸移動
             const nextX = entity.x + dx;
             if (!isWallAt(nextX - r, entity.y - r) && !isWallAt(nextX + r, entity.y - r) &&
                 !isWallAt(nextX - r, entity.y + r) && !isWallAt(nextX + r, entity.y + r)) {
                 entity.x = nextX;
             }
-            // Y 軸移動
             const nextY = entity.y + dy;
             if (!isWallAt(entity.x - r, nextY - r) && !isWallAt(entity.x + r, nextY - r) &&
                 !isWallAt(entity.x - r, nextY + r) && !isWallAt(entity.x + r, nextY + r)) {
@@ -974,7 +1057,6 @@
             }
         }
 
-        // 遊戲結束 / 過關處理
         function endLevel(type) {
             state.mode = type;
             state.charging = false;
@@ -991,45 +1073,30 @@
                 resultTitle.textContent = '訊號中斷';
                 resultTitle.classList.add('danger');
                 resultSubtitle.textContent = '你在黑暗中被吞噬了，再試一次。';
-                btnResultAction.textContent = '重新挑戰';
+                btnResultAction.textContent = '重試本區';
                 btnResultAction.classList.add('danger');
                 btnResultAction.onclick = () => {
                     resultOverlay.classList.add('hidden');
                     state.mode = 'playing';
-                    loadLevel(state.levelIndex);
+                    loadSector(state.sector, false);
                 };
             } else if (type === 'won') {
                 audio.playWin();
-                if (state.levelIndex < LEVELS.length - 1) {
-                    resultTitle.textContent = '成功脫離';
-                    resultTitle.classList.add('success');
-                    resultSubtitle.textContent = `已完成 ${LEVELS[state.levelIndex].name}。`;
-                    btnResultAction.textContent = '前往下一關';
-                    btnResultAction.classList.add('success');
-                    btnResultAction.onclick = () => {
-                        resultOverlay.classList.add('hidden');
-                        state.mode = 'playing';
-                        loadLevel(state.levelIndex + 1);
-                    };
-                } else {
-                    state.mode = 'finished';
-                    resultTitle.textContent = '回聲大師';
-                    resultTitle.classList.add('success');
-                    resultSubtitle.textContent = '你已成功征服所有黑暗迷宮！';
-                    btnResultAction.textContent = '回到第一關';
-                    btnResultAction.classList.add('success');
-                    btnResultAction.onclick = () => {
-                        resultOverlay.classList.add('hidden');
-                        state.mode = 'playing';
-                        loadLevel(0);
-                    };
-                }
+                resultTitle.textContent = '成功脫離';
+                resultTitle.classList.add('success');
+                resultSubtitle.textContent = `已通過 ${state.currentMapData.name}，準備進入下一個隨機區域。`;
+                btnResultAction.textContent = '進入下一區';
+                btnResultAction.classList.add('success');
+                btnResultAction.onclick = () => {
+                    resultOverlay.classList.add('hidden');
+                    state.mode = 'playing';
+                    loadSector(state.sector + 1, true);
+                };
             }
 
             resultOverlay.classList.remove('hidden');
         }
 
-        // --- 主更新迴圈 ---
         function update(dt) {
             if (state.mode !== 'playing') return;
 
@@ -1039,7 +1106,6 @@
             if (state.bounceSoundThrottle > 0) state.bounceSoundThrottle -= dt;
             if (state.shakeTime > 0) state.shakeTime -= dt;
 
-            // 蓄力與冷卻邏輯
             if (state.cooldown > 0) {
                 state.cooldown = Math.max(0, state.cooldown - dt);
                 const pct = (state.cooldown / state.maxCooldown) * 100;
@@ -1050,16 +1116,13 @@
                 state.chargeTime = Math.min(state.maxChargeTime, state.chargeTime + dt);
                 const pct = (state.chargeTime / state.maxChargeTime) * 100;
                 energyFill.style.width = pct + '%';
-                energyFill.style.background = pct > 70
-                    ? 'linear-gradient(90deg, #00f0ff, #ff3366)'
-                    : 'linear-gradient(90deg, #00a8ff, #00f0ff)';
-                energyLabel.textContent = pct > 70 ? '強聲波（高雜音）' : '蓄力中...';
+                energyFill.style.background = 'linear-gradient(90deg, #00a8ff, #00f0ff)';
+                energyLabel.textContent = pct > 70 ? '強聲波就緒' : '蓄力中...';
             } else {
                 energyFill.style.width = '0%';
                 energyLabel.textContent = '就緒';
             }
 
-            // 玩家移動
             let mx = 0, my = 0;
             if (keys.up) my -= 1;
             if (keys.down) my += 1;
@@ -1081,50 +1144,6 @@
                 }
             }
 
-            // 檢查玩家是否碰到紅色尖刺
-            for (const h of state.hazards) {
-                if (Math.hypot(state.player.x - h.x, state.player.y - h.y) < state.player.r + h.r * 0.72) {
-                    endLevel('lost');
-                    return;
-                }
-            }
-
-            // 更新聽覺守衛 AI
-            for (const g of state.guards) {
-                if (g.alertTimer > 0 && g.targetX !== null) {
-                    g.alertTimer -= dt;
-                    const dx = g.targetX - g.x;
-                    const dy = g.targetY - g.y;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist > 6) {
-                        moveWithCollision(g, (dx / dist) * g.speed * dt, (dy / dist) * g.speed * dt);
-                    } else {
-                        g.targetX = null;
-                    }
-                }
-
-                // 守衛偶爾發出微弱紫紅色定位波紋
-                g.rippleTimer -= dt;
-                if (g.rippleTimer <= 0) {
-                    g.rippleTimer = g.alertTimer > 0 ? 1.1 : 2.8 + Math.random() * 1.5;
-                    state.ripples.push({
-                        x: g.x,
-                        y: g.y,
-                        r: 3,
-                        maxR: state.tileSize * (g.alertTimer > 0 ? 1.25 : 0.75),
-                        alpha: g.alertTimer > 0 ? 0.55 : 0.25,
-                        color: '#cc29ff',
-                        lineWidth: 1.2
-                    });
-                }
-
-                // 檢查守衛是否抓到玩家
-                if (Math.hypot(state.player.x - g.x, state.player.y - g.y) < state.player.r + g.r * 0.85) {
-                    endLevel('lost');
-                    return;
-                }
-            }
-
             // 更新 120 射線粒子與物理反彈
             for (let i = state.rays.length - 1; i >= 0; i--) {
                 const r = state.rays[i];
@@ -1139,7 +1158,6 @@
                 const nextX = r.x + stepX;
                 const nextY = r.y + stepY;
 
-                // 碰撞到牆壁：留下霓虹青色殘影並反彈
                 if (isWallAt(nextX, nextY)) {
                     state.echoes.push({
                         x: r.x,
@@ -1175,34 +1193,6 @@
                     r.y = nextY;
                 }
 
-                // 射線掃過紅色尖刺 -> 顯現紅色殘影
-                for (const h of state.hazards) {
-                    if (Math.hypot(r.x - h.x, r.y - h.y) < h.r * 1.15) {
-                        state.echoes.push({
-                            x: h.x + (Math.random() - 0.5) * h.r,
-                            y: h.y + (Math.random() - 0.5) * h.r,
-                            life: 2.8,
-                            maxLife: 2.8,
-                            color: '#ff3366',
-                            size: 3.4
-                        });
-                    }
-                }
-
-                // 射線掃過聽覺守衛 -> 顯現亮紅色殘影
-                for (const g of state.guards) {
-                    if (Math.hypot(r.x - g.x, r.y - g.y) < g.r * 1.3) {
-                        state.echoes.push({
-                            x: g.x + (Math.random() - 0.5) * g.r * 0.8,
-                            y: g.y + (Math.random() - 0.5) * g.r * 0.8,
-                            life: 2.0,
-                            maxLife: 2.0,
-                            color: '#ff3366',
-                            size: 4.0
-                        });
-                    }
-                }
-
                 // 射線掃過綠色終點門 -> 顯現翠綠色殘影
                 if (state.exit && Math.hypot(r.x - state.exit.x, r.y - state.exit.y) < state.exit.r * 1.2) {
                     state.echoes.push({
@@ -1216,7 +1206,6 @@
                 }
             }
 
-            // 更新擴散圓環波紋
             for (let i = state.ripples.length - 1; i >= 0; i--) {
                 const rp = state.ripples[i];
                 rp.r += (rp.maxR - rp.r) * 4.2 * dt + 45 * dt;
@@ -1226,7 +1215,6 @@
                 }
             }
 
-            // 更新殘影淡出
             for (let i = state.echoes.length - 1; i >= 0; i--) {
                 state.echoes[i].life -= dt;
                 if (state.echoes[i].life <= 0) {
@@ -1235,14 +1223,11 @@
             }
         }
 
-        // --- 主繪製迴圈 ---
         function draw() {
-            // 清空深空黑背景
             ctx.fillStyle = '#05080f';
             ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
             ctx.save();
-            // 受到驚嚇或觸發守衛時的微幅震動
             let shakeX = 0, shakeY = 0;
             if (state.shakeTime > 0) {
                 shakeX = (Math.random() - 0.5) * 6;
@@ -1250,7 +1235,6 @@
             }
             ctx.translate(state.offsetX + shakeX, state.offsetY + shakeY);
 
-            // 繪製擴散波紋
             for (const rp of state.ripples) {
                 ctx.beginPath();
                 ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
@@ -1260,7 +1244,6 @@
                 ctx.stroke();
             }
 
-            // 繪製殘影粒子（牆壁青色、威脅紅色、終點翠綠）
             for (const e of state.echoes) {
                 const a = Math.max(0, e.life / e.maxLife);
                 ctx.globalAlpha = a * 0.9;
@@ -1273,7 +1256,6 @@
             }
             ctx.shadowBlur = 0;
 
-            // 繪製飛行中的聲波射線粒子
             for (const r of state.rays) {
                 const a = Math.max(0, r.life / r.maxLife);
                 ctx.globalAlpha = a * 0.75;
@@ -1283,7 +1265,6 @@
                 ctx.fill();
             }
 
-            // 繪製終點極微弱呼吸光暈（讓玩家在極暗中仍有一絲直覺方向感）
             if (state.exit) {
                 const breath = 0.08 + Math.sin(performance.now() * 0.003) * 0.04;
                 ctx.globalAlpha = breath;
@@ -1293,7 +1274,6 @@
                 ctx.fill();
             }
 
-            // 繪製玩家本身（冷白色核心 + 淡淡青光）
             if (state.mode !== 'menu') {
                 ctx.globalAlpha = 1;
                 ctx.shadowColor = '#00f0ff';
@@ -1303,11 +1283,10 @@
                 ctx.arc(state.player.x, state.player.y, state.player.r, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
-
                 // 蓄力外環
                 if (state.charging) {
                     const chargePct = state.chargeTime / state.maxChargeTime;
-                    ctx.strokeStyle = chargePct > 0.7 ? '#ff3366' : '#00f0ff';
+                    ctx.strokeStyle = '#00f0ff';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.arc(
@@ -1325,7 +1304,6 @@
             ctx.globalAlpha = 1;
         }
 
-        // --- 動畫主迴圈 ---
         let lastTime = performance.now();
         function loop(now) {
             const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -1335,7 +1313,6 @@
             requestAnimationFrame(loop);
         }
 
-        // --- 事件綁定 ---
         function startCharging() {
             if (state.mode !== 'playing' || state.cooldown > 0) return;
             audio.init();
@@ -1351,46 +1328,64 @@
             emitPulse(power);
         }
 
-        window.addEventListener('keydown', (e) => {
-            const code = e.code;
+        // --- 強化版鍵盤監聽（capture 階段 + code / key / keyCode / 注音鍵位） ---
+        function setDirectionFromEvent(e, isDown) {
+            const code = e.code || '';
             const key = (e.key || '').toLowerCase();
+            const kc = e.keyCode || e.which || 0;
 
-            // 方向鍵與空白鍵防止捲動頁面
+            if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'ㄊ' || key === 'arrowup' || kc === 87 || kc === 38) {
+                keys.up = isDown;
+                return true;
+            }
+            if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'ㄋ' || key === 'arrowdown' || kc === 83 || kc === 40) {
+                keys.down = isDown;
+                return true;
+            }
+            if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'ㄇ' || key === 'arrowleft' || kc === 65 || kc === 37) {
+                keys.left = isDown;
+                return true;
+            }
+            if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'ㄎ' || key === 'arrowright' || kc === 68 || kc === 39) {
+                keys.right = isDown;
+                return true;
+            }
+            return false;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const code = e.code || '';
+            const key = (e.key || '').toLowerCase();
+            const kc = e.keyCode || e.which || 0;
+
             if (
                 code === 'ArrowUp' || code === 'ArrowDown' ||
                 code === 'ArrowLeft' || code === 'ArrowRight' ||
-                code === 'Space'
+                code === 'Space' || kc === 32 || kc === 37 || kc === 38 || kc === 39 || kc === 40
             ) {
                 e.preventDefault();
             }
 
-            // 同時以 e.code (實體鍵位) 與 e.key.toLowerCase() 判定，確保中文輸入法 / Caps Lock / Shift 下 WASD 都能正常移動
-            if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'arrowup') keys.up = true;
-            if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'arrowdown') keys.down = true;
-            if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'arrowleft') keys.left = true;
-            if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'arrowright') keys.right = true;
+            setDirectionFromEvent(e, true);
 
-            if ((code === 'Space' || key === ' ') && !e.repeat) {
+            if ((code === 'Space' || key === ' ' || kc === 32) && !e.repeat) {
                 startCharging();
             }
-        });
+        }, true);
 
-        window.addEventListener('keyup', (e) => {
-            const code = e.code;
+        document.addEventListener('keyup', (e) => {
+            const code = e.code || '';
             const key = (e.key || '').toLowerCase();
+            const kc = e.keyCode || e.which || 0;
 
-            if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'arrowup') keys.up = false;
-            if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'arrowdown') keys.down = false;
-            if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'arrowleft') keys.left = false;
-            if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'arrowright') keys.right = false;
+            setDirectionFromEvent(e, false);
 
-            if (code === 'Space' || key === ' ') {
+            if (code === 'Space' || key === ' ' || kc === 32) {
                 e.preventDefault();
                 releaseCharging();
             }
-        });
+        }, true);
 
-        // 切換視窗或失去焦點時清空按鍵狀態，避免角色卡死持續移動
         window.addEventListener('blur', () => {
             keys.up = false;
             keys.down = false;
@@ -1402,18 +1397,6 @@
             }
         });
 
-        window.addEventListener('keyup', (e) => {
-            if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-            if (e.code === 'Space') {
-                e.preventDefault();
-                releaseCharging();
-            }
-        });
-
-        // 滑鼠點擊畫布發聲（長按蓄力）
         canvas.addEventListener('mousedown', (e) => {
             if (e.button === 0) startCharging();
         });
@@ -1421,7 +1404,6 @@
             if (state.charging) releaseCharging();
         });
 
-        // 手機觸控按鈕
         document.querySelectorAll('.dpad-btn').forEach(btn => {
             const dir = btn.dataset.dir;
             const on = (e) => { e.preventDefault(); keys[dir] = true; btn.classList.add('active'); };
@@ -1438,7 +1420,14 @@
         btnTouchPulse.addEventListener('touchstart', (e) => { e.preventDefault(); startCharging(); }, { passive: false });
         btnTouchPulse.addEventListener('touchend', (e) => { e.preventDefault(); releaseCharging(); }, { passive: false });
 
-        // HUD 按鈕
+        document.getElementById('btnNewSeed').addEventListener('click', () => {
+            audio.init();
+            resultOverlay.classList.add('hidden');
+            startOverlay.classList.add('hidden');
+            state.mode = 'playing';
+            loadSector(state.sector, true);
+        });
+
         document.getElementById('btnMute').addEventListener('click', () => {
             audio.init();
             const isMuted = audio.toggleMute();
@@ -1451,7 +1440,7 @@
             if (state.mode !== 'menu') {
                 resultOverlay.classList.add('hidden');
                 state.mode = 'playing';
-                loadLevel(state.levelIndex);
+                loadSector(state.sector, false);
             }
         });
 
@@ -1459,10 +1448,9 @@
             audio.init();
             startOverlay.classList.add('hidden');
             state.mode = 'playing';
-            loadLevel(0);
+            loadSector(1, true);
         });
 
-        // 啟動遊戲渲染迴圈
         resizeCanvas();
         requestAnimationFrame(loop);
     </script>
