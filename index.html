@@ -793,37 +793,6 @@
                 }
             }
 
-            grid[1][1] = 'S';
-            grid[farthest.y][farthest.x] = 'E';
-
-            const candidates = [];
-            for (let y = 1; y < height - 1; y++) {
-                for (let x = 1; x < width - 1; x++) {
-                    if (grid[y][x] === '.' && distMap[y][x] >= 6) {
-                        const distToExit = Math.abs(x - farthest.x) + Math.abs(y - farthest.y);
-                        if (distToExit >= 2) {
-                            candidates.push({ x, y, dist: distMap[y][x] });
-                        }
-                    }
-                }
-            }
-            candidates.sort(() => Math.random() - 0.5);
-
-            const guardCount = Math.min(5, 1 + Math.floor(sector / 2));
-            const trapCount = Math.min(6, Math.floor((sector + 1) / 2));
-
-            let placedGuards = 0;
-            for (const c of candidates) {
-                if (placedGuards >= guardCount) break;
-                grid[c.y][c.x] = 'G';
-                placedGuards++;
-            }
-
-            let placedTraps = 0;
-            for (const c of candidates) {
-                if (placedTraps >= trapCount) break;
-                if (grid[c.y][c.x] === '.') {
-                    grid[c.y][c.x] = 'X';
             // 配置起點與最遠的翠綠色終點
             grid[1][1] = 'S';
             grid[farthest.y][farthest.x] = 'E';
