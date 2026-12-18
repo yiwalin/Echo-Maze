@@ -1352,13 +1352,53 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-            if (e.code === 'Space' && !e.repeat) {
+            const code = e.code;
+            const key = (e.key || '').toLowerCase();
+
+            // 方向鍵與空白鍵防止捲動頁面
+            if (
+                code === 'ArrowUp' || code === 'ArrowDown' ||
+                code === 'ArrowLeft' || code === 'ArrowRight' ||
+                code === 'Space'
+            ) {
                 e.preventDefault();
+            }
+
+            // 同時以 e.code (實體鍵位) 與 e.key.toLowerCase() 判定，確保中文輸入法 / Caps Lock / Shift 下 WASD 都能正常移動
+            if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'arrowup') keys.up = true;
+            if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'arrowdown') keys.down = true;
+            if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'arrowleft') keys.left = true;
+            if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'arrowright') keys.right = true;
+
+            if ((code === 'Space' || key === ' ') && !e.repeat) {
                 startCharging();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const code = e.code;
+            const key = (e.key || '').toLowerCase();
+
+            if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'arrowup') keys.up = false;
+            if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'arrowdown') keys.down = false;
+            if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'arrowleft') keys.left = false;
+            if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'arrowright') keys.right = false;
+
+            if (code === 'Space' || key === ' ') {
+                e.preventDefault();
+                releaseCharging();
+            }
+        });
+
+        // 切換視窗或失去焦點時清空按鍵狀態，避免角色卡死持續移動
+        window.addEventListener('blur', () => {
+            keys.up = false;
+            keys.down = false;
+            keys.left = false;
+            keys.right = false;
+            if (state.charging) {
+                state.charging = false;
+                state.chargeTime = 0;
             }
         });
 
