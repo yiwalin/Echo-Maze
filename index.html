@@ -1291,13 +1291,13 @@
 
         function releaseCharging() {
             if (!state.charging) return;
-            const power = Math.max(0.18, Math.min(1, state.chargeTime / state.maxChargeTime));
             state.charging = false;
+            const power = Math.min(1, state.chargeTime / state.maxChargeTime);
             state.chargeTime = 0;
-            emitPulse(power);
+            emitPulse(Math.max(0.2, power));
         }
 
-        // --- 強化版鍵盤監聽（capture 階段 + code / key / keyCode / 注音鍵位） ---
+        // --- 強化版鍵盤監聽（window capture 最頂層 + code / key / keyCode / 注音鍵位） ---
         function setDirectionFromEvent(e, isDown) {
             const code = e.code || '';
             const key = (e.key || '').toLowerCase();
@@ -1322,7 +1322,7 @@
             return false;
         }
 
-        document.addEventListener('keydown', (e) => {
+        function handleKeyDown(e) {
             const code = e.code || '';
             const key = (e.key || '').toLowerCase();
             const kc = e.keyCode || e.which || 0;
@@ -1335,14 +1335,17 @@
                 e.preventDefault();
             }
 
-            setDirectionFromEvent(e, true);
+            const matched = setDirectionFromEvent(e, true);
+            if (matched) {
+                e.stopPropagation();
+            }
 
             if ((code === 'Space' || key === ' ' || kc === 32) && !e.repeat) {
                 startCharging();
             }
-        }, true);
+        }
 
-        document.addEventListener('keyup', (e) => {
+        function handleKeyUp(e) {
             const code = e.code || '';
             const key = (e.key || '').toLowerCase();
             const kc = e.keyCode || e.which || 0;
@@ -1353,7 +1356,11 @@
                 e.preventDefault();
                 releaseCharging();
             }
-        }, true);
+        }
+
+        // 掛在最頂層 window 的 capture 階段，搶在 document 擴充腳本之前接收事件
+        window.addEventListener('keydown', handleKeyDown, true);
+        window.addEventListener('keyup', handleKeyUp, true);
 
         window.addEventListener('blur', () => {
             keys.up = false;
